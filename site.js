@@ -1,5 +1,6 @@
 // Palitan dito kapag nagbago ang page o presyo.
 const FB_PAGE = "61582849326065";
+const EMAIL = "farmbotapp@gmail.com";
 const PRICE_ONE = 69, PRICE_FIVE = 249, PRICE_ALL = 899;
 // Ang presyo ng bawat printed na libro ay nasa index.html, sa BOOKS ("p").
 
@@ -41,24 +42,33 @@ function draw() {
   if (open) { label($("#da"), open + ":pdf", BOOKS[open].t); label($("#dr"), open + ":print", BOOKS[open].t); $("#dr").hidden = !BOOKS[open].p; }
   $("#bar").hidden = !cart.size; document.body.classList.toggle("has", !!cart.size);
   if (!cart.size) return;
+  $("#em").href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Book order") + "&body=" + encodeURIComponent(orderText(true).replace(/\n/g, "\r\n"));
   const d = of("pdf").length;
   $("#tot").textContent = totals().join(". ");
   $("#hint").textContent = d < TOTAL && d && price(d) === PRICE_ALL ? "At this price you can have all 26 PDFs." :
-    d % 5 === 4 && d + 1 < TOTAL ? "Add one more PDF for the same price." : "Your order will be copied. Paste it in the chat.";
+    d % 5 === 4 && d + 1 < TOTAL ? "Add one more PDF for the same price." : "Send your order on Messenger or by email.";
 }
 const flip = x => { cart.has(x) ? cart.delete(x) : cart.add(x); draw(); };
 $$("[data-a]").forEach(b => b.addEventListener("click", () => flip(b.dataset.a)));
 $$("[data-g]").forEach(b => b.addEventListener("click", () => { b.dataset.g.split(" ").forEach(k => cart.add(k + ":pdf")); draw(); }));
 $("#clr").addEventListener("click", () => { cart.clear(); draw(); });
-$("#go").addEventListener("click", async () => {
+function orderText(byEmail) {
   const d = of("pdf"), r = of("print"), list = a => a.map(k => "- " + BOOKS[k].t).join("\n");
-  const text = "Hi! I would like to order:\n" + (d.length ? "\nPDF\n" + list(d) + "\nPDF total: " + peso(price(d.length)) + "\nMy email: \n" : "") +
+  return "Hi! I would like to order:\n" +
+    (d.length ? "\nPDF\n" + (d.length === TOTAL ? "- All " + TOTAL + " books" : list(d)) + "\nPDF total: " + peso(price(d.length)) + "\n" + (byEmail ? "Please send the PDFs to this email address.\n" : "My email: \n") : "") +
     (r.length ? "\nPrinted\n" + list(r) + "\nPrinted total: " + peso(printTotal(r)) + " plus shipping" + "\nName: \nAddress: \nPhone: \n" : "");
-  let ok = true;
-  try { await navigator.clipboard.writeText(text); }
-  catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove(); }
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; }
+}
+$("#go").addEventListener("click", async () => {
+  const ok = await copy(orderText(false));
   $("#hint").textContent = ok ? "Copied. Paste your order in Messenger." : "Could not copy. Please type the titles in Messenger.";
   if (!window.open("https://m.me/" + FB_PAGE, "_blank")) location.href = "https://m.me/" + FB_PAGE;
+});
+$("#em").addEventListener("click", () => {
+  copy(orderText(true)).then(ok => { $("#hint").textContent = "Email did not open? " + (ok ? "Your order is copied. Paste it in an email to " : "Send the titles to ") + EMAIL; });
 });
 
 // Silip sa loob ng libro

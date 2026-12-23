@@ -140,3 +140,6 @@ dialog{margin:auto;border:0;border-radius:22px;width:min(980px,100% - 28px);max-
 .app,.app.full{background:#fff;color:var(--ink);min-height:0;padding:64px 0}.app .note{color:var(--soft)}.ag{align-items:start}.st svg{border:2px solid #D5DED6}.st a:hover{background:var(--ink);color:#fff}.app :focus-visible{outline-color:var(--ink)}
 @media(max-width:900px){.ag{grid-template-columns:180px minmax(0,1fr);gap:36px}.ag img{width:180px;border-radius:40px}}
 @media(max-width:560px){.app,.app.full{padding:36px 0 48px}.ag{grid-template-columns:1fr;gap:22px}.ag img{width:112px;border-radius:26px}}
+#em{font-weight:800;min-height:46px;padding:9px 20px;border-radius:99px;border:2px solid #fff;color:#fff;text-decoration:none;display:grid;place-items:center}#em:hover{background:#fff;color:var(--ink)}#hint{overflow-wrap:anywhere}.ct p a,.how span a{color:inherit}
+@media(max-width:560px){.bar .w{position:relative}.ba{gap:8px}#em,#go{flex:1 1 0;padding:8px 6px;line-height:1.15;text-align:center}#clr{position:absolute;top:-6px;right:12px}.bar .w>div:first-child{padding-right:70px}}
+@media(max-width:560px){body.has{padding-bottom:230px}}
