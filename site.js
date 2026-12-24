@@ -1,5 +1,6 @@
 // Palitan dito kapag nagbago ang page o presyo.
-const FB_PAGE = "61582849326065";
+const FB_PAGE = "61582849326065", FB_CHAT = "821850614350105";
+const PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 const EMAIL = "farmbotapp@gmail.com";
 const PRICE_ONE = 69, PRICE_FIVE = 249, PRICE_ALL = 899;
 // Ang presyo ng bawat printed na libro ay nasa index.html, sa BOOKS ("p").
@@ -58,17 +59,24 @@ function orderText(byEmail) {
     (d.length ? "\nPDF\n" + (d.length === TOTAL ? "- All " + TOTAL + " books" : list(d)) + "\nPDF total: " + peso(price(d.length)) + "\n" + (byEmail ? "Please send the PDFs to this email address.\n" : "My email: \n") : "") +
     (r.length ? "\nPrinted\n" + list(r) + "\nPrinted total: " + peso(printTotal(r)) + " plus shipping" + "\nName: \nAddress: \nPhone: \n" : "");
 }
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
-  catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; }
+function copy(text) {   // copies at once, so the tap can still open the app
+  const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;top:0;opacity:0"; t.readOnly = true;
+  document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove();
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => {}); ok = true; }
+  return ok;
 }
-$("#go").addEventListener("click", async () => {
-  const ok = await copy(orderText(false));
-  $("#hint").textContent = ok ? "Copied. Paste your order in Messenger." : "Could not copy. Please type the titles in Messenger.";
-  if (!window.open("https://m.me/" + FB_PAGE, "_blank")) location.href = "https://m.me/" + FB_PAGE;
+// Phones open the Messenger app. Computers use Facebook, because messenger.com closed in April 2026.
+const go = $("#go");
+go.href = PHONE ? "https://m.me/" + FB_PAGE : "https://www.facebook.com/messages/t/" + FB_CHAT;
+if (!PHONE) { go.target = "_blank"; go.rel = "noopener"; }
+go.addEventListener("click", () => {
+  const ok = copy(orderText(false)), a = document.createElement("a");
+  a.href = "https://www.facebook.com/profile.php?id=" + FB_PAGE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Message us from our Facebook page";
+  $("#hint").replaceChildren(ok ? "Your order is copied. Paste it in the chat. Chat did not open? " : "Type the titles in the chat. Chat did not open? ", a, ".");
 });
 $("#em").addEventListener("click", () => {
-  copy(orderText(true)).then(ok => { $("#hint").textContent = "Email did not open? " + (ok ? "Your order is copied. Paste it in an email to " : "Send the titles to ") + EMAIL; });
+  const ok = copy(orderText(true)); $("#hint").textContent = "Email did not open? " + (ok ? "Your order is copied. Paste it in an email to " : "Send the titles to ") + EMAIL;
 });
 
 // Silip sa loob ng libro

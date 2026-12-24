@@ -143,3 +143,5 @@ dialog{margin:auto;border:0;border-radius:22px;width:min(980px,100% - 28px);max-
 #em{font-weight:800;min-height:46px;padding:9px 20px;border-radius:99px;border:2px solid #fff;color:#fff;text-decoration:none;display:grid;place-items:center}#em:hover{background:#fff;color:var(--ink)}#hint{overflow-wrap:anywhere}.ct p a,.how span a{color:inherit}
 @media(max-width:560px){.bar .w{position:relative}.ba{gap:8px}#em,#go{flex:1 1 0;padding:8px 6px;line-height:1.15;text-align:center}#clr{position:absolute;top:-6px;right:12px}.bar .w>div:first-child{padding-right:70px}}
 @media(max-width:560px){body.has{padding-bottom:230px}}
+#go{font-weight:800;min-height:46px;padding:11px 20px;border-radius:99px;text-decoration:none;display:grid;place-items:center;text-align:center}#go:hover{background:#fff}#hint a{color:#fff;font-weight:800}
+@media(max-width:560px){#go{padding:8px 6px}}
