@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ang Bango, Kala! storybook</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Ang Bango, Kala!"><meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF8E7"><style>
+*{box-sizing:border-box;margin:0}body{min-height:100dvh;display:grid;place-items:center;background:#FFD9A0;color:#2c2140;font:600 18px/1.4 system-ui,sans-serif;padding:24px;text-align:center}
+main{width:100%;max-width:400px;display:grid;gap:14px}main[hidden]{display:none}img{width:170px;margin:auto;border-radius:36px}h1{font-size:34px;line-height:1.05;color:#1F7A3D}
+input,button{font:800 21px system-ui,sans-serif;width:100%;padding:14px;border-radius:18px}input{border:3px solid #2c2140;text-align:center;text-transform:uppercase;background:#fff;color:#2c2140}button{border:0;background:#1F7A3D;color:#fff;margin-top:12px}a{color:#2c2140;font-weight:800;padding:8px}#er{min-height:26px;color:#9c1c12;font-weight:800}
+</style></head><body><main id="m" hidden><img src="icon.png" alt="Ang Bango, Kala!"><h1>Ang Bango, Kala!</h1><p>This storybook comes free with the PDF book. Type the code we sent you.</p><form id="f"><input id="c" aria-label="Your code" placeholder="KALA-____-____" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Open the storybook</button></form><p id="er" role="alert"></p><a href="../../#books">Get the book</a></main><script>
+{const $=i=>document.getElementById(i),K='kala-code';let data;
+const load=()=>data??=fetch('book.bin').then(r=>{if(!r.ok)throw Error('net');return r.arrayBuffer()}).catch(e=>{data=null;throw Error('net')});
+async function open_(raw){const code=raw.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^([A-Z]+?)(.{4})(.{4})$/,'$1-$2-$3'),b=new Uint8Array(await load()),E=new TextEncoder(),c=code.toUpperCase().replace(/[^A-Z0-9]/g,''),k0=await crypto.subtle.importKey('raw',E.encode(c),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:200000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+ const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28)));
+ try{localStorage.setItem(K,code)}catch(e){} // the code stays in the address too, so the home screen picture opens the book
+ if(location.hash.slice(1)!==code)history.replaceState(null,'','#'+code);
+ document.open();document.write(h);document.close()}
+const bad=e=>{$('m').hidden=false;$('er').textContent=e.message==='net'?'No internet yet. Connect once, then try again.':'That code did not work. Please check it.'};
+let s='';try{s=localStorage.getItem(K)||''}catch(e){}s=decodeURIComponent(location.hash.slice(1))||s;
+if(s)open_(s).catch(bad);else $('m').hidden=false;
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('c').value.trim();if(v)open_(v).catch(bad)});}
+</script></body></html>
