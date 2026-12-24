@@ -43,6 +43,7 @@ function draw() {
   if (open) { label($("#da"), open + ":pdf", BOOKS[open].t); label($("#dr"), open + ":print", BOOKS[open].t); $("#dr").hidden = !BOOKS[open].p; }
   $("#bar").hidden = !cart.size; document.body.classList.toggle("has", !!cart.size);
   if (!cart.size) return;
+  $("#go").href = chatLink();
   $("#em").href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Book order") + "&body=" + encodeURIComponent(orderText(true).replace(/\n/g, "\r\n"));
   const d = of("pdf").length;
   $("#tot").textContent = totals().join(". ");
@@ -66,15 +67,25 @@ function copy(text) {   // copies at once, so the tap can still open the app
   if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => {}); ok = true; }
   return ok;
 }
-// Phones open the Messenger app. Computers use Facebook, because messenger.com closed in April 2026.
-const go = $("#go");
-go.href = PHONE ? "https://m.me/" + FB_PAGE : "https://www.facebook.com/messages/t/" + FB_CHAT;
-if (!PHONE) { go.target = "_blank"; go.rel = "noopener"; }
-go.addEventListener("click", () => {
-  const ok = copy(orderText(false)), a = document.createElement("a");
+// Phones open the Messenger app with the order typed in. Computers use Facebook, because messenger.com closed in April 2026.
+function chatLink() {
+  const base = PHONE ? "https://m.me/" + FB_PAGE : "https://www.facebook.com/messages/t/" + FB_CHAT + "/";
+  const url = base + "?text=" + encodeURIComponent(orderText(false));
+  return url.length < 2000 ? url : base;   // Facebook's limit; a longer order is pasted
+}
+$("#go").addEventListener("click", e => {
+  const text = orderText(false), ok = copy(text);
+  if (!PHONE) {
+    e.preventDefault();
+    $("#ot").textContent = ok ? "Your order is copied" : "Copy your order";
+    $("#ox").textContent = text.trim(); $("#og").href = chatLink(); $("#odr").showModal(); return;
+  }
+  const a = document.createElement("a");
   a.href = "https://www.facebook.com/profile.php?id=" + FB_PAGE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Message us from our Facebook page";
-  $("#hint").replaceChildren(ok ? "Your order is copied. Paste it in the chat. Chat did not open? " : "Type the titles in the chat. Chat did not open? ", a, ".");
+  $("#hint").replaceChildren("If the chat is empty, press and hold the message box, then tap Paste. Chat did not open? ", a, ".");
 });
+$("#oc").addEventListener("click", () => $("#odr").close());
+$("#odr").addEventListener("click", e => { if (e.target === $("#odr")) $("#odr").close(); });
 $("#em").addEventListener("click", () => {
   const ok = copy(orderText(true)); $("#hint").textContent = "Email did not open? " + (ok ? "Your order is copied. Paste it in an email to " : "Send the titles to ") + EMAIL;
 });
